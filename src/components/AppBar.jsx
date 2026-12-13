@@ -1,7 +1,10 @@
 import { View, ScrollView, StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
+import { useQuery, useApolloClient } from '@apollo/client/react';
 import AppBarTab from './AppBarTab';
 import theme from '../theme';
+import { ME } from '../graphql/queries';
+import useAuthStorage from '../hooks/useAuthStorage';
 
 const styles = StyleSheet.create({
   container: {
@@ -14,11 +17,24 @@ const styles = StyleSheet.create({
 });
 
 const AppBar = () => {
+  const { data } = useQuery(ME);
+  const authStorage = useAuthStorage();
+  const apolloClient = useApolloClient();
+
+  const handleSignOut = async () => {
+    await authStorage.removeAccessToken();
+    apolloClient.resetStore();
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView horizontal contentContainerStyle={styles.scrollContainer}>
         <AppBarTab title="Repositories" to="/" />
-        <AppBarTab title="Sign in" to="/signin" />
+        {data?.me ? (
+          <AppBarTab title="Sign out" onPress={handleSignOut} />
+        ) : (
+          <AppBarTab title="Sign in" to="/signin" />
+        )}
       </ScrollView>
     </View>
   );
